@@ -13,7 +13,7 @@ import java.util.function.Supplier;
 
 import org.desz.longtoword.conversion.decorators.DeDecorator;
 import org.desz.longtoword.conversion.results.Word;
-import org.desz.longtoword.exceptions.BuildWordException;
+import org.desz.longtoword.exceptions.WordCreationException;
 import org.desz.longtoword.exceptions.ConversionException;
 import org.desz.longtoword.language.ProvLang;
 import org.desz.longtoword.language.WordCache;
@@ -60,7 +60,7 @@ public final class LongToWordService {
 		}
 		// compute the word.
 		var wordRef = new AtomicReference<Word>();
-		// list num elements.
+		// format num.
 		var numbers = asList(FORMATTER.format(num).split(","));
 		var scopedValues = new ScopeParams(Word.builder(), wordCache, numbers);
 		try {
@@ -81,7 +81,7 @@ public final class LongToWordService {
 
 			}
 
-		} catch (BuildWordException _ex) {
+		} catch (WordCreationException _ex) {
 			throw new ConversionException(_ex.getMessage());
 		}
 

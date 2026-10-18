@@ -6,20 +6,20 @@ package org.desz.longtoword.exceptions;
 /**
  *
  */
-public class BuildWordException extends RuntimeException {
+public class WordCreationException extends RuntimeException {
 
 	private static final long serialVersionUID = 1L;
 
 	/**
 	 *
 	 */
-	public BuildWordException() {
+	public WordCreationException() {
 	}
 
 	/**
 	 * @param message
 	 */
-	public BuildWordException(String message) {
+	public WordCreationException(String message) {
 		super(message);
 
 	}
@@ -27,7 +27,7 @@ public class BuildWordException extends RuntimeException {
 	/**
 	 * @param cause
 	 */
-	public BuildWordException(Throwable cause) {
+	public WordCreationException(Throwable cause) {
 		super(cause);
 
 	}
@@ -36,7 +36,7 @@ public class BuildWordException extends RuntimeException {
 	 * @param message
 	 * @param cause
 	 */
-	public BuildWordException(String message, Throwable cause) {
+	public WordCreationException(String message, Throwable cause) {
 		super(message, cause);
 	}
 
@@ -46,7 +46,7 @@ public class BuildWordException extends RuntimeException {
 	 * @param enableSuppression
 	 * @param writableStackTrace
 	 */
-	public BuildWordException(String message, Throwable cause, boolean enableSuppression, boolean writableStackTrace) {
+	public WordCreationException(String message, Throwable cause, boolean enableSuppression, boolean writableStackTrace) {
 		super(message, cause, enableSuppression, writableStackTrace);
 
 	}

@@ -12,7 +12,7 @@ import java.util.function.Supplier;
 
 import org.desz.longtoword.conversion.results.Word;
 import org.desz.longtoword.conversion.results.Word.WordBuilder;
-import org.desz.longtoword.exceptions.BuildWordException;
+import org.desz.longtoword.exceptions.WordCreationException;
 import org.desz.longtoword.exceptions.HundredthConversionException;
 import org.desz.longtoword.language.WordCache;
 
@@ -42,7 +42,7 @@ final class WordSupplier implements Supplier<Word> {
 		case 3 -> {
 			return l.get(0) + l.get(2) + l.get(1);
 		}
-		default -> throw new BuildWordException();
+		default -> throw new WordCreationException();
 
 		}
 
@@ -53,11 +53,11 @@ final class WordSupplier implements Supplier<Word> {
 	 * 
 	 * @return the Word.
 	 */
-	private Word buildWord() throws BuildWordException {
+	private Word buildWord() throws WordCreationException {
 
 		if (numbers.isEmpty())
 			return wordBuilder.build();
-		var num = of(Integer.parseUnsignedInt(numbers.getFirst(), 10)).orElseThrow(BuildWordException::new);
+		var num = of(Integer.parseUnsignedInt(numbers.getFirst(), 10)).orElseThrow(WordCreationException::new);
 
 		var sz = numbers.size();
 
@@ -80,7 +80,7 @@ final class WordSupplier implements Supplier<Word> {
 
 			case 1 -> wordBuilder.hund(hun);
 
-			default -> throw new BuildWordException();
+			default -> throw new WordCreationException();
 
 			}
 
@@ -129,7 +129,7 @@ final class WordSupplier implements Supplier<Word> {
 	@Override
 	public Word get() {
 		if (isNull(this.wordCache)) {
-			var scopedData = LongToWordService.CTX.orElseThrow(BuildWordException::new);
+			var scopedData = LongToWordService.CTX.orElseThrow(WordCreationException::new);
 			this.wordCache = scopedData.wordCache();
 
 			this.numbers = scopedData.numbers();
