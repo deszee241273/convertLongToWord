@@ -33,4 +33,11 @@ class TestLongToWordServiceEdgeCases {
         assertEquals("twenty", service.convert(20L, ProvLang.UK));
         assertEquals("nineteen", service.convert(19L, ProvLang.UK));
     }
+
+    @Test
+    void handlesRepeatedUncachedValuesWithoutStateLeakage() throws ConversionException {
+        assertEquals("twenty three", service.convert(23L, ProvLang.UK));
+        assertEquals("twenty four", service.convert(24L, ProvLang.UK));
+        assertEquals("twenty three", service.convert(23L, ProvLang.UK));
+    }
 }

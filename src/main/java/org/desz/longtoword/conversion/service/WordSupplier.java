@@ -1,14 +1,10 @@
 package org.desz.longtoword.conversion.service;
 
 import static java.util.Arrays.asList;
-import static java.util.Objects.isNull;
 import static java.util.OptionalInt.of;
 import static org.apache.commons.lang3.StringUtils.EMPTY;
 import static org.apache.commons.lang3.StringUtils.SPACE;
 import static org.desz.longtoword.language.ProvLang.DE;
-
-import java.util.List;
-import java.util.function.Supplier;
 
 import org.desz.longtoword.conversion.results.Word;
 import org.desz.longtoword.conversion.results.Word.WordBuilder;
@@ -16,15 +12,11 @@ import org.desz.longtoword.exceptions.WordCreationException;
 import org.desz.longtoword.exceptions.HundredthConversionException;
 import org.desz.longtoword.language.WordCache;
 
-final class WordSupplier implements Supplier<Word> {
+final class WordSupplier {
 
-	private WordBuilder wordBuilder;
-	private WordCache wordCache;
-	private List<String> numbers;
+	private String processDeHun(final int num, final WordCache wordCache) {
 
-	private String processDeHun(final int num) {
-
-		var hun = this.convertHundredth(num);
+		var hun = this.convertHundredth(num, wordCache);
 
 		var l = asList(hun.split(SPACE));
 		var sz = l.size();
@@ -48,46 +40,39 @@ final class WordSupplier implements Supplier<Word> {
 
 	}
 
-	/**
-	 * Recursive method uses Tail Call Optimisation to build word.
-	 * 
-	 * @return the Word.
-	 */
-	private Word buildWord() throws WordCreationException {
+	Word buildWord(final ScopeParams scopedData) throws WordCreationException {
+		WordBuilder wordBuilder = Word.builder();
+		var wordCache = scopedData.wordCache();
+		var numbers = scopedData.numbers();
 
-		if (numbers.isEmpty())
-			return wordBuilder.build();
-		var num = of(Integer.parseUnsignedInt(numbers.getFirst(), 10)).orElseThrow(WordCreationException::new);
-
-		var sz = numbers.size();
-
-		if (num != 0) {
-
-			var hun = wordCache.id().equals(DE.name()) ? processDeHun(num) : convertHundredth(num);
-
-			switch (sz) {
-			case 7 -> wordBuilder.quint(hun + wordCache.quint());
-
-			case 6 -> wordBuilder.quadr(hun + wordCache.quadr());
-
-			case 5 -> wordBuilder.trill(hun + wordCache.trill());
-
-			case 4 -> wordBuilder.bill(hun + wordCache.bill());
-
-			case 3 -> wordBuilder.mill(hun + wordCache.mill());
-
-			case 2 -> wordBuilder.thou(hun + wordCache.thou());
-
-			case 1 -> wordBuilder.hund(hun);
-
-			default -> throw new WordCreationException();
-
-			}
-
+		if (numbers.isEmpty()) {
+			throw new WordCreationException("No number groups provided");
 		}
-		this.numbers = numbers.subList(1, sz);
-		return buildWord();
 
+		for (int index = 0; index < numbers.size(); index++) {
+			var num = of(Integer.parseUnsignedInt(numbers.get(index), 10))
+					.orElseThrow(WordCreationException::new);
+			var size = numbers.size() - index;
+
+			if (num != 0) {
+				var hun = wordCache.id().equals(DE.name())
+						? processDeHun(num, wordCache)
+						: convertHundredth(num, wordCache);
+
+				switch (size) {
+				case 7 -> wordBuilder.quint(hun + wordCache.quint());
+				case 6 -> wordBuilder.quadr(hun + wordCache.quadr());
+				case 5 -> wordBuilder.trill(hun + wordCache.trill());
+				case 4 -> wordBuilder.bill(hun + wordCache.bill());
+				case 3 -> wordBuilder.mill(hun + wordCache.mill());
+				case 2 -> wordBuilder.thou(hun + wordCache.thou());
+				case 1 -> wordBuilder.hund(hun);
+				default -> throw new WordCreationException();
+				}
+			}
+		}
+
+		return wordBuilder.build();
 	}
 
 	/**
@@ -98,7 +83,7 @@ final class WordSupplier implements Supplier<Word> {
 	 *
 	 * @throws HundredthConversionException
 	 */
-	private String convertHundredth(final int num) throws HundredthConversionException {
+	private String convertHundredth(final int num, final WordCache wordCache) throws HundredthConversionException {
 
 		var hun = (wordCache.wordForNbr(num / 100).orElseGet(() -> EMPTY) + wordCache.hund()).toLowerCase();
 		var mod = num % 100;
@@ -118,20 +103,6 @@ final class WordSupplier implements Supplier<Word> {
 
 		return hun + wordCache.wordForNbr(k).orElseGet(() -> EMPTY).toLowerCase() + SPACE
 				+ wordCache.wordForNbr(mod).orElseGet(() -> EMPTY).toLowerCase();
-	}
-
-	@Override
-	public Word get() {
-		if (isNull(this.wordCache)) {
-			var scopedData = LongToWordService.CTX.orElseThrow(WordCreationException::new);
-			this.wordCache = scopedData.wordCache();
-
-			this.numbers = scopedData.numbers();
-
-			this.wordBuilder = scopedData.builder();
-		}
-
-		return this.buildWord();
 	}
 
 }
