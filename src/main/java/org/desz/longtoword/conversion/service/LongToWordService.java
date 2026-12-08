@@ -7,14 +7,13 @@ import static org.desz.longtoword.factory.WordForNumberSupplier.wcInstance;
 
 import java.text.NumberFormat;
 import java.util.Locale;
-import java.util.OptionalInt;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.Supplier;
 
 import org.desz.longtoword.conversion.decorators.DeDecorator;
 import org.desz.longtoword.conversion.results.Word;
 import org.desz.longtoword.exceptions.WordCreationException;
 import org.desz.longtoword.exceptions.ConversionException;
+import org.desz.longtoword.exceptions.DecoratorException;
+import org.desz.longtoword.exceptions.HundredthConversionException;
 import org.desz.longtoword.language.ProvLang;
 import org.desz.longtoword.language.WordCache;
 
@@ -26,14 +25,6 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public final class LongToWordService {
-	private static final NumberFormat FORMATTER = NumberFormat.getIntegerInstance(Locale.UK);
-
-	private final Supplier<Word> wordSupplier = new WordSupplier();
-
-	public static final ScopedValue<WordCache> WC_CTX = ScopedValue.newInstance();
-
-	public static final ScopedValue<ScopeParams> CTX = ScopedValue.newInstance();
-
 	/**
 	 *
 	 * @param num      the long.
@@ -63,34 +54,28 @@ public final class LongToWordService {
 			return hun.get().toLowerCase();
 		}
 		// compute the word.
-		var wordRef = new AtomicReference<Word>();
-		// format num.
-		var numbers = asList(FORMATTER.format(num).split(","));
-		var scopedValues = new ScopeParams(Word.builder(), wordCache, numbers);
+		var formatter = NumberFormat.getIntegerInstance(Locale.UK);
+		var numbers = asList(formatter.format(num).split(","));
 		try {
-			wordRef.set(ScopedValue.where(CTX, scopedValues).call(wordSupplier::get));
+			Word word = new WordSupplier().buildWord(new ScopeParams(wordCache, numbers));
 			// decorate to DE format.
 			if (pvl.equals(ProvLang.DE)) {
-				var lastElem = OptionalInt.of(Integer.parseUnsignedInt(numbers.getLast(), 10))
-						.orElseThrow(ConversionException::new);
+				var lastElem = Integer.parseUnsignedInt(numbers.getLast(), 10);
 				var lastIsEin = lastElem % 100 == 1;
-				ScopedValue.where(WC_CTX, wordCache).run(() -> {
-					var deWord = new DeDecorator(wordRef.get()).pluraliseUnit();
-					deWord = lastIsEin ? new DeDecorator(deWord).pluraliseEin() : deWord;
-					deWord = nonNull(deWord.thou()) ? new DeDecorator(deWord).concatThouHund() : deWord;
-					wordRef.set(deWord.toBuilder().build());
-				});
-
+				var deWord = new DeDecorator(word, wordCache).pluraliseUnit();
+				deWord = lastIsEin ? new DeDecorator(deWord, wordCache).pluraliseEin() : deWord;
+				deWord = nonNull(deWord.thou())
+						? new DeDecorator(deWord, wordCache).concatThouHund()
+						: deWord;
+				word = deWord;
 			}
-
-		} catch (WordCreationException _ex) {
-			throw new ConversionException(_ex.getMessage());
+			var result = word.toString();
+			log.info(String.format("%s converted to %s", num, result));
+			return result;
+		} catch (WordCreationException | HundredthConversionException | DecoratorException
+				| NumberFormatException ex) {
+			throw new ConversionException(ex.getMessage(), ex);
 		}
-
-		var result = wordRef.get().toString();
-
-		log.info(String.format("%s converted to %s", num, result));
-		return result;
 
 	}
 

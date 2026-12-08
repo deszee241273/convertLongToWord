@@ -104,7 +104,7 @@ public final class WordForNumberSupplier implements UniParamSupplier<WordCache, 
 	public WordCache get(ProvLang pl) {
 		requireNonNull(pl, "ProvLang argument required but is null.");
 		var res = wordCacheMap.computeIfAbsent(pl, _ -> cache(pl));
-		log.info("Cached %s." + wordCacheMap.keySet().stream().map(ProvLang::name).collect(joining(", ")));
+		log.info("Cached {}.", wordCacheMap.keySet().stream().map(ProvLang::name).collect(joining(", ")));
 		return res;
 	}
 }
