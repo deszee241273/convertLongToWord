@@ -46,6 +46,10 @@ public final class LongToWordService {
 
 		var pvl = requireNonNull(provLang);
 
+		if (num < 0) {
+			throw new ConversionException("Negative values are not supported: " + num);
+		}
+
 		var wordCache = wcInstance().get(pvl);
 
 		if (num == 0) {
