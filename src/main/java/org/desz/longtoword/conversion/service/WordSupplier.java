@@ -100,11 +100,6 @@ final class WordSupplier implements Supplier<Word> {
 	 */
 	private String convertHundredth(final int num) throws HundredthConversionException {
 
-		var numWord = wordCache.wordForNbr(num);
-		if (numWord.isPresent()) {
-			return numWord.get().toLowerCase();
-		}
-
 		var hun = (wordCache.wordForNbr(num / 100).orElseGet(() -> EMPTY) + wordCache.hund()).toLowerCase();
 		var mod = num % 100;
 		if (mod == 0) {
@@ -117,7 +112,6 @@ final class WordSupplier implements Supplier<Word> {
 		if (dec.isPresent()) {
 			return hun + dec.get().toLowerCase();
 		}
-		// given mod % 10 cannot be 0.
 		int k = mod;// e.g., mod = 23
 		mod %= 10;
 		k -= mod;

@@ -52,7 +52,7 @@ public final class LongToWordService {
 			return wordCache.wordForNbr(0).orElseThrow(ConversionException::new).toLowerCase();
 		}
 
-		// return if cache contains num word mapping.
+		// return if cache contains word.
 		var hun = wordCache.wordForNbr((int) num);
 
 		if (hun.isPresent()) {
@@ -64,10 +64,8 @@ public final class LongToWordService {
 		var numbers = asList(FORMATTER.format(num).split(","));
 		var scopedValues = new ScopeParams(Word.builder(), wordCache, numbers);
 		try {
-			var word = ScopedValue.where(CTX, scopedValues).call(wordSupplier::get);
-			wordRef.set(word);
-
-			// decorate DE word.
+			wordRef.set(ScopedValue.where(CTX, scopedValues).call(wordSupplier::get));
+			// decorate to DE format.
 			if (pvl.equals(ProvLang.DE)) {
 				var lastElem = OptionalInt.of(Integer.parseUnsignedInt(numbers.getLast(), 10))
 						.orElseThrow(ConversionException::new);
